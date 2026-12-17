@@ -40,7 +40,6 @@ class _StrategiesScreenState extends ConsumerState<StrategiesScreen> {
     final l10n = AppLocalizations.of(context);
     final prefs = ref.watch(preferencesProvider);
     final strategies = ref.watch(strategiesProvider);
-    final textTheme = Theme.of(context).textTheme;
     final lang = prefs.languageCode;
 
     final filtered = strategies.where((s) {
@@ -58,9 +57,11 @@ class _StrategiesScreenState extends ConsumerState<StrategiesScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.growTitle, style: textTheme.headlineMedium),
-            const SizedBox(height: 4),
-            Text(l10n.growSubtitle, style: textTheme.bodyMedium),
+            ModuleHeroHeader(
+              icon: Icons.trending_up_rounded,
+              title: l10n.growTitle,
+              subtitle: l10n.growSubtitle,
+            ),
             const SizedBox(height: AppSpacing.md),
             Phase1NoticeBanner(message: l10n.growPhase1Notice),
             const SizedBox(height: AppSpacing.md),
@@ -93,19 +94,78 @@ class _StrategiesScreenState extends ConsumerState<StrategiesScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            for (final strat in filtered) ...[
-              _StrategyCard(
-                strategy: strat,
-                languageCode: lang,
-                categoryLabel: _categoryLabel(l10n, strat.category),
-                onToggleSave: () =>
-                    ref.read(strategiesProvider.notifier).toggleSaved(strat.id),
-                onToggleComplete: () => ref
-                    .read(strategiesProvider.notifier)
-                    .toggleCompleted(strat.id),
-              ),
-              const SizedBox(height: AppSpacing.md),
-            ],
+            LayoutBuilder(
+              builder: (context, constraints) {
+                if (constraints.maxWidth < 900) {
+                  return Column(
+                    children: [
+                      for (final strat in filtered) ...[
+                        _StrategyCard(
+                          strategy: strat,
+                          languageCode: lang,
+                          categoryLabel: _categoryLabel(l10n, strat.category),
+                          onToggleSave: () => ref
+                              .read(strategiesProvider.notifier)
+                              .toggleSaved(strat.id),
+                          onToggleComplete: () => ref
+                              .read(strategiesProvider.notifier)
+                              .toggleCompleted(strat.id),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
+                    ],
+                  );
+                }
+                return Column(
+                  children: [
+                    for (int i = 0; i < filtered.length; i += 2) ...[
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: _StrategyCard(
+                              strategy: filtered[i],
+                              languageCode: lang,
+                              categoryLabel: _categoryLabel(
+                                l10n,
+                                filtered[i].category,
+                              ),
+                              onToggleSave: () => ref
+                                  .read(strategiesProvider.notifier)
+                                  .toggleSaved(filtered[i].id),
+                              onToggleComplete: () => ref
+                                  .read(strategiesProvider.notifier)
+                                  .toggleCompleted(filtered[i].id),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: i + 1 < filtered.length
+                                ? _StrategyCard(
+                                    strategy: filtered[i + 1],
+                                    languageCode: lang,
+                                    categoryLabel: _categoryLabel(
+                                      l10n,
+                                      filtered[i + 1].category,
+                                    ),
+                                    onToggleSave: () => ref
+                                        .read(strategiesProvider.notifier)
+                                        .toggleSaved(filtered[i + 1].id),
+                                    onToggleComplete: () => ref
+                                        .read(strategiesProvider.notifier)
+                                        .toggleCompleted(filtered[i + 1].id),
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                        ],
+                      ),
+                      if (i + 2 < filtered.length)
+                        const SizedBox(height: AppSpacing.md),
+                    ],
+                  ],
+                );
+              },
+            ),
             const SizedBox(height: AppSpacing.xl),
           ],
         ),
@@ -136,6 +196,9 @@ class _StrategyCard extends StatelessWidget {
     final steps = strategy.steps(languageCode);
 
     return AppSectionCard(
+      topAccentColor: strategy.isCompleted
+          ? AppColors.success
+          : AppColors.primaryTeal,
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

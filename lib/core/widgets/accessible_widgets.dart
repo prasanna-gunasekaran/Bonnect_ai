@@ -37,7 +37,7 @@ class ResponsivePageContainer extends StatelessWidget {
   }
 }
 
-/// Consistent rounded card with subtle border and zero heavy shadow.
+/// Consistent rounded card with subtle border and minimal depth.
 class AppSectionCard extends StatelessWidget {
   const AppSectionCard({
     super.key,
@@ -45,12 +45,14 @@ class AppSectionCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(AppSpacing.md),
     this.backgroundColor = AppColors.surface,
     this.borderColor = AppColors.border,
+    this.topAccentColor,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final Color backgroundColor;
   final Color borderColor;
+  final Color? topAccentColor;
 
   @override
   Widget build(BuildContext context) {
@@ -59,9 +61,97 @@ class AppSectionCard extends StatelessWidget {
         color: backgroundColor,
         borderRadius: AppRadii.cardRadius,
         border: Border.all(color: borderColor, width: 1),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A0F172A),
+            blurRadius: 10,
+            offset: Offset(0, 2),
+          ),
+        ],
       ),
-      padding: padding,
-      child: child,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (topAccentColor != null)
+            Container(height: 4, color: topAccentColor),
+          Padding(padding: padding, child: child),
+        ],
+      ),
+    );
+  }
+}
+
+/// Crisp module header banner breaking visual monotony across pages.
+class ModuleHeroHeader extends StatelessWidget {
+  const ModuleHeroHeader({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    this.trailing,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: AppRadii.cardRadius,
+        border: Border.all(color: AppColors.border),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x080F172A),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Wrap(
+        spacing: AppSpacing.md,
+        runSpacing: AppSpacing.md,
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: AppColors.lightTeal,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: AppColors.primaryTeal.withValues(alpha: 0.25),
+                  ),
+                ),
+                child: Icon(icon, color: AppColors.darkTeal, size: 28),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: textTheme.headlineMedium),
+                    const SizedBox(height: 4),
+                    Text(subtitle, style: textTheme.bodyMedium),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          ?trailing,
+        ],
+      ),
     );
   }
 }

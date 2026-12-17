@@ -187,29 +187,21 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(l10n.progressTitle, style: textTheme.headlineMedium),
-                      const SizedBox(height: 4),
-                      Text(l10n.progressSubtitle, style: textTheme.bodyMedium),
-                    ],
-                  ),
-                ),
-                FilledButton.icon(
-                  onPressed: () => _openTaskForm(context),
-                  icon: const Icon(Icons.add_rounded),
-                  label: Text(l10n.addTaskBtn),
-                ),
-              ],
+            ModuleHeroHeader(
+              icon: Icons.checklist_rounded,
+              title: l10n.progressTitle,
+              subtitle: l10n.progressSubtitle,
+              trailing: FilledButton.icon(
+                onPressed: () => _openTaskForm(context),
+                icon: const Icon(Icons.add_rounded),
+                label: Text(l10n.addTaskBtn),
+              ),
             ),
             const SizedBox(height: AppSpacing.md),
 
             // Current stage & actual progress card
             AppSectionCard(
+              topAccentColor: AppColors.primaryTeal,
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

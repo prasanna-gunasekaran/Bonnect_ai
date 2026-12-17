@@ -104,147 +104,198 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // SECTION A: WELCOME
-            AppSectionCard(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(greeting, style: textTheme.headlineMedium),
-                      ),
-                      Chip(
-                        avatar: const Icon(
-                          Icons.language_rounded,
-                          size: 18,
-                          color: AppColors.darkTeal,
-                        ),
-                        label: Text(
-                          prefs.languageCode == 'ta'
-                              ? l10n.languageTamil
-                              : l10n.languageEnglish,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+            // SECTION A & B: WELCOME HERO + NEXT RECOMMENDED STEP
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final welcomeCard = AppSectionCard(
+                  backgroundColor: AppColors.darkTeal,
+                  borderColor: AppColors.darkTeal,
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Row(
-                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
-                            Icons.storefront_outlined,
-                            size: 20,
-                            color: AppColors.primaryTeal,
-                          ),
-                          const SizedBox(width: 6),
-                          Flexible(
+                          Expanded(
                             child: Text(
-                              businessTitle,
-                              style: textTheme.titleMedium?.copyWith(
-                                color: AppColors.darkTeal,
+                              greeting,
+                              style: textTheme.headlineMedium?.copyWith(
+                                color: Colors.white,
                               ),
-                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.16),
+                              borderRadius: AppRadii.chipRadius,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.language_rounded,
+                                  size: 16,
+                                  color: Colors.white,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  prefs.languageCode == 'ta'
+                                      ? l10n.languageTamil
+                                      : l10n.languageEnglish,
+                                  style: textTheme.labelMedium?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.lightTeal,
-                          borderRadius: AppRadii.chipRadius,
-                        ),
-                        child: Text(
-                          l10n.stageLabel(profile.currentStageNumber),
-                          style: textTheme.labelMedium?.copyWith(
-                            color: AppColors.darkTeal,
-                            fontWeight: FontWeight.w700,
+                      const SizedBox(height: AppSpacing.md),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.storefront_outlined,
+                                size: 20,
+                                color: AppColors.lightTeal,
+                              ),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  businessTitle,
+                                  style: textTheme.titleMedium?.copyWith(
+                                    color: Colors.white,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.lightTeal,
+                              borderRadius: AppRadii.chipRadius,
+                            ),
+                            child: Text(
+                              l10n.stageLabel(profile.currentStageNumber),
+                              style: textTheme.labelMedium?.copyWith(
+                                color: AppColors.darkTeal,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
+                );
 
-            // SECTION B: NEXT STEP
-            AppSectionCard(
-              backgroundColor: AppColors.lightTeal,
-              borderColor: AppColors.primaryTeal.withValues(alpha: 0.45),
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+                final nextStepCard = AppSectionCard(
+                  backgroundColor: AppColors.lightTeal,
+                  borderColor: AppColors.primaryTeal.withValues(alpha: 0.45),
+                  topAccentColor: AppColors.primaryTeal,
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
-                        Icons.assistant_direction_rounded,
-                        color: AppColors.darkTeal,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          l10n.nextStepTitle,
-                          style: textTheme.labelMedium?.copyWith(
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.assistant_direction_rounded,
                             color: AppColors.darkTeal,
-                            fontWeight: FontWeight.w700,
                           ),
-                        ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              l10n.nextStepTitle,
+                              style: textTheme.labelMedium?.copyWith(
+                                color: AppColors.darkTeal,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: l10n.helpTooltip,
+                            onPressed: () => context.push('/help'),
+                            icon: const Icon(
+                              Icons.help_outline_rounded,
+                              color: AppColors.darkTeal,
+                            ),
+                          ),
+                        ],
                       ),
-                      IconButton(
-                        tooltip: l10n.helpTooltip,
-                        onPressed: () => context.push('/help'),
-                        icon: const Icon(
-                          Icons.help_outline_rounded,
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        '${recommendedStageNum.toString().padLeft(2, '0')}. $nextStageTitle',
+                        style: textTheme.titleLarge?.copyWith(
                           color: AppColors.darkTeal,
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    '${recommendedStageNum.toString().padLeft(2, '0')}. $nextStageTitle',
-                    style: textTheme.titleLarge?.copyWith(
-                      color: AppColors.darkTeal,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(nextStageSummary, style: textTheme.bodyLarge),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    l10n.basicGuidanceBadge,
-                    style: textTheme.labelMedium?.copyWith(
-                      color: AppColors.darkTeal,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 10,
-                    children: [
-                      FilledButton.icon(
-                        onPressed: () =>
-                            context.push('/stage/$recommendedStageNum'),
-                        icon: const Icon(Icons.play_arrow_rounded),
-                        label: Text(l10n.startBtn),
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(nextStageSummary, style: textTheme.bodyLarge),
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        l10n.basicGuidanceBadge,
+                        style: textTheme.labelMedium?.copyWith(
+                          color: AppColors.darkTeal,
+                        ),
                       ),
-                      if (isGuided) const VoiceControlsRow(compact: true),
+                      const SizedBox(height: AppSpacing.md),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 10,
+                        children: [
+                          FilledButton.icon(
+                            onPressed: () =>
+                                context.push('/stage/$recommendedStageNum'),
+                            icon: const Icon(Icons.play_arrow_rounded),
+                            label: Text(l10n.startBtn),
+                          ),
+                          if (isGuided) const VoiceControlsRow(compact: true),
+                        ],
+                      ),
                     ],
                   ),
-                ],
-              ),
+                );
+
+                if (constraints.maxWidth >= 900) {
+                  return IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(flex: 5, child: welcomeCard),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(flex: 6, child: nextStepCard),
+                      ],
+                    ),
+                  );
+                }
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    welcomeCard,
+                    const SizedBox(height: AppSpacing.md),
+                    nextStepCard,
+                  ],
+                );
+              },
             ),
             const SizedBox(height: AppSpacing.lg),
 
@@ -259,16 +310,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     l10n.currentStageLabel,
                     '${profile.currentStageNumber}/10',
                     Icons.flag_outlined,
+                    AppColors.primaryTeal,
                   ),
                   (
                     l10n.completedTasksLabel,
                     '$completedTasksCount',
                     Icons.check_circle_outline_rounded,
+                    AppColors.success,
                   ),
                   (
                     l10n.upcomingTasksLabel,
                     '$upcomingTasksCount',
                     Icons.pending_actions_rounded,
+                    AppColors.warning,
                   ),
                   (
                     l10n.budgetLabel,
@@ -278,6 +332,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           )
                         : l10n.budgetNotSet,
                     Icons.account_balance_wallet_outlined,
+                    AppColors.darkTeal,
                   ),
                 ];
 
@@ -288,22 +343,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     crossAxisCount: cols,
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 12,
-                    mainAxisExtent: 132,
+                    mainAxisExtent: 140,
                   ),
                   itemCount: items.length,
                   itemBuilder: (context, idx) {
                     final item = items[idx];
                     return AppSectionCard(
-                      padding: const EdgeInsets.all(12),
+                      topAccentColor: item.$4,
+                      padding: const EdgeInsets.all(14),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Icon(item.$3, size: 22, color: AppColors.primaryTeal),
+                          Icon(item.$3, size: 22, color: item.$4),
                           Text(
                             item.$2,
                             style: textTheme.titleLarge?.copyWith(
-                              color: AppColors.darkTeal,
+                              color: AppColors.primaryText,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -485,7 +541,12 @@ class _StageCard extends StatelessWidget {
               ? l10n.continueBtn
               : l10n.startBtn);
 
+    final phaseAccent = stage.stageNumber <= 4
+        ? AppColors.primaryTeal
+        : (stage.stageNumber <= 8 ? AppColors.warning : AppColors.success);
+
     return AppSectionCard(
+      topAccentColor: phaseAccent,
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

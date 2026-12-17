@@ -34,8 +34,8 @@ abstract final class AppSpacing {
   static const double minTouchTarget = 48.0;
   static const double guidedButtonHeight = 56.0;
   static const double standardButtonHeight = 48.0;
-  static const double maxContentWidth = 1120.0;
-  static const double narrowContentWidth = 680.0;
+  static const double maxContentWidth = 1360.0;
+  static const double narrowContentWidth = 760.0;
 }
 
 abstract final class AppRadii {

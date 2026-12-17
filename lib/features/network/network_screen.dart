@@ -49,7 +49,6 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen> {
     final l10n = AppLocalizations.of(context);
     final prefs = ref.watch(preferencesProvider);
     final items = ref.watch(networkProvider);
-    final textTheme = Theme.of(context).textTheme;
 
     final filtered = items.where((item) {
       if (_savedOnly && !item.isSaved) return false;
@@ -80,9 +79,11 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.networkTitle, style: textTheme.headlineMedium),
-            const SizedBox(height: 4),
-            Text(l10n.networkSubtitle, style: textTheme.bodyMedium),
+            ModuleHeroHeader(
+              icon: Icons.people_rounded,
+              title: l10n.networkTitle,
+              subtitle: l10n.networkSubtitle,
+            ),
             const SizedBox(height: AppSpacing.md),
             Phase1NoticeBanner(message: l10n.networkPhase1Notice),
             const SizedBox(height: AppSpacing.md),
@@ -177,15 +178,66 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen> {
                 ),
               )
             else
-              for (final rec in filtered) ...[
-                _NetworkCard(
-                  rec: rec,
-                  categoryLabel: _categoryLabel(l10n, rec.category),
-                  onToggleSave: () =>
-                      ref.read(networkProvider.notifier).toggleSave(rec.id),
-                ),
-                const SizedBox(height: AppSpacing.md),
-              ],
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  if (constraints.maxWidth < 900) {
+                    return Column(
+                      children: [
+                        for (final rec in filtered) ...[
+                          _NetworkCard(
+                            rec: rec,
+                            categoryLabel: _categoryLabel(l10n, rec.category),
+                            onToggleSave: () => ref
+                                .read(networkProvider.notifier)
+                                .toggleSave(rec.id),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                        ],
+                      ],
+                    );
+                  }
+                  return Column(
+                    children: [
+                      for (int i = 0; i < filtered.length; i += 2) ...[
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: _NetworkCard(
+                                rec: filtered[i],
+                                categoryLabel: _categoryLabel(
+                                  l10n,
+                                  filtered[i].category,
+                                ),
+                                onToggleSave: () => ref
+                                    .read(networkProvider.notifier)
+                                    .toggleSave(filtered[i].id),
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: i + 1 < filtered.length
+                                  ? _NetworkCard(
+                                      rec: filtered[i + 1],
+                                      categoryLabel: _categoryLabel(
+                                        l10n,
+                                        filtered[i + 1].category,
+                                      ),
+                                      onToggleSave: () => ref
+                                          .read(networkProvider.notifier)
+                                          .toggleSave(filtered[i + 1].id),
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
+                          ],
+                        ),
+                        if (i + 2 < filtered.length)
+                          const SizedBox(height: AppSpacing.md),
+                      ],
+                    ],
+                  );
+                },
+              ),
           ],
         ),
       ),
@@ -210,6 +262,7 @@ class _NetworkCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return AppSectionCard(
+      topAccentColor: rec.isSaved ? AppColors.success : AppColors.primaryTeal,
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

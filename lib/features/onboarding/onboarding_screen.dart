@@ -166,33 +166,123 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.lg,
-          ),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: AppSpacing.narrowContentWidth,
-              ),
-              child: AppSectionCard(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _buildStepContent(context, l10n, prefs, profile),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isWide = constraints.maxWidth >= 880;
+            final questionCard = AppSectionCard(
+              topAccentColor: AppColors.primaryTeal,
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _buildStepContent(context, l10n, prefs, profile),
+                  const SizedBox(height: AppSpacing.lg),
+                  if (_step != 0 && _step != 9) ...[
+                    const VoiceControlsRow(compact: true),
                     const SizedBox(height: AppSpacing.lg),
-                    if (_step != 0 && _step != 9) ...[
-                      const VoiceControlsRow(compact: true),
-                      const SizedBox(height: AppSpacing.lg),
-                    ],
-                    _buildNavigationButtons(context, l10n),
                   ],
-                ),
+                  _buildNavigationButtons(context, l10n),
+                ],
               ),
-            ),
-          ),
+            );
+
+            if (!isWide) {
+              return SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.lg,
+                ),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: AppSpacing.narrowContentWidth,
+                    ),
+                    child: questionCard,
+                  ),
+                ),
+              );
+            }
+
+            return Row(
+              children: [
+                Expanded(
+                  flex: 4,
+                  child: Container(
+                    height: double.infinity,
+                    color: AppColors.lightTeal,
+                    padding: const EdgeInsets.all(AppSpacing.xl),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 360),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SizedBox(
+                              width: 72,
+                              height: 72,
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  CircularProgressIndicator(
+                                    value: progress,
+                                    strokeWidth: 6,
+                                    backgroundColor: Colors.white,
+                                    color: AppColors.primaryTeal,
+                                  ),
+                                  Center(
+                                    child: Text(
+                                      '${(progress * 100).round()}%',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleMedium
+                                          ?.copyWith(color: AppColors.darkTeal),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.lg),
+                            Text(
+                              l10n.onboardingStepOf(displayIndex, totalSteps),
+                              style: Theme.of(context).textTheme.labelLarge
+                                  ?.copyWith(color: AppColors.primaryTeal),
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(
+                              l10n.appName,
+                              style: Theme.of(context).textTheme.headlineMedium
+                                  ?.copyWith(color: AppColors.darkTeal),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            Text(
+                              l10n.reminderLocalSave,
+                              style: Theme.of(context).textTheme.bodyLarge
+                                  ?.copyWith(color: AppColors.darkTeal),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 6,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(AppSpacing.xl),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: AppSpacing.narrowContentWidth,
+                        ),
+                        child: questionCard,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

@@ -214,36 +214,35 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.earningsTitle, style: textTheme.headlineMedium),
-            const SizedBox(height: 4),
-            Text(l10n.earningsSubtitle, style: textTheme.bodyMedium),
-            const SizedBox(height: AppSpacing.md),
-
-            // Add Income / Add Expense prominent action buttons
-            Wrap(
-              spacing: 12,
-              runSpacing: 10,
-              children: [
-                FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.successDark,
+            ModuleHeroHeader(
+              icon: Icons.account_balance_wallet_rounded,
+              title: l10n.earningsTitle,
+              subtitle: l10n.earningsSubtitle,
+              trailing: Wrap(
+                spacing: 12,
+                runSpacing: 10,
+                children: [
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.successDark,
+                    ),
+                    onPressed: () => _openTransactionForm(
+                      context,
+                      initialType: TransactionType.income,
+                    ),
+                    icon: const Icon(Icons.add_circle_outline_rounded),
+                    label: Text(l10n.addIncomeBtn),
                   ),
-                  onPressed: () => _openTransactionForm(
-                    context,
-                    initialType: TransactionType.income,
+                  OutlinedButton.icon(
+                    onPressed: () => _openTransactionForm(
+                      context,
+                      initialType: TransactionType.expense,
+                    ),
+                    icon: const Icon(Icons.remove_circle_outline_rounded),
+                    label: Text(l10n.addExpenseBtn),
                   ),
-                  icon: const Icon(Icons.add_circle_outline_rounded),
-                  label: Text(l10n.addIncomeBtn),
-                ),
-                OutlinedButton.icon(
-                  onPressed: () => _openTransactionForm(
-                    context,
-                    initialType: TransactionType.expense,
-                  ),
-                  icon: const Icon(Icons.remove_circle_outline_rounded),
-                  label: Text(l10n.addExpenseBtn),
-                ),
-              ],
+                ],
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
 
@@ -415,6 +414,7 @@ class _SummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return AppSectionCard(
+      topAccentColor: accentFg,
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
